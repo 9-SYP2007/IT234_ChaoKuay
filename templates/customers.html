@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-6">👥 จัดการข้อมูลลูกค้า (Customers)</h1>
+
+<form method="POST" class="bg-white p-5 rounded-xl shadow-sm border mb-6 grid grid-cols-1 md:grid-cols-4 gap-3">
+    <input type="text" name="full_name" placeholder="ชื่อ-นามสกุล" required class="border rounded-lg p-2">
+    <input type="text" name="phone" placeholder="เบอร์โทรศัพท์ (ห้ามซ้ำ)" required class="border rounded-lg p-2">
+    <input type="email" name="email" placeholder="อีเมล (ไม่บังคับ)" class="border rounded-lg p-2">
+    <button type="submit" class="bg-amber-800 text-white rounded-lg p-2 font-medium">+ เพิ่มลูกค้า</button>
+</form>
+
+<div class="bg-white rounded-xl shadow-sm border overflow-x-auto">
+    <table class="w-full text-sm text-left">
+        <thead class="bg-stone-100 text-stone-600">
+            <tr><th class="p-3">ID</th><th class="p-3">ชื่อ-นามสกุล</th><th class="p-3">เบอร์โทร</th><th class="p-3">อีเมล</th><th class="p-3">วันที่สมัคร</th><th class="p-3">จำนวนบิล</th><th class="p-3">จัดการ</th></tr>
+        </thead>
+        <tbody>
+            {% for c in customers %}
+            <tr class="border-b">
+                <form method="POST" action="/customers/update/{{ c.customer_id }}">
+                    <td class="p-3">{{ c.customer_id }}</td>
+                    <td class="p-3"><input type="text" name="full_name" value="{{ c.full_name }}" class="border rounded p-1 w-36"></td>
+                    <td class="p-3"><input type="text" name="phone" value="{{ c.phone }}" class="border rounded p-1 w-28"></td>
+                    <td class="p-3"><input type="email" name="email" value="{{ c.email or '' }}" placeholder="NULL" class="border rounded p-1 w-40"></td>
+                    <td class="p-3 text-stone-500">{{ c.joined_date }}</td>
+                    <td class="p-3">{{ c.order_count }} ครั้ง</td>
+                    <td class="p-3 flex gap-2">
+                        <button type="submit" class="bg-blue-600 text-white px-2.5 py-1 rounded text-xs">บันทึก</button>
+                </form>
+                        <form method="POST" action="/customers/delete/{{ c.customer_id }}" onsubmit="return confirm('ยืนยันลบลูกค้า?');">
+                            <button type="submit" class="bg-red-600 text-white px-2.5 py-1 rounded text-xs">ลบ</button>
+                        </form>
+                    </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-6">🧾 จัดการออเดอร์ (Orders & Order Items)</h1>
+
+<div class="bg-white p-5 rounded-xl shadow-sm border mb-8">
+    <h2 class="text-lg font-bold mb-3">➕ สร้างคำสั่งซื้อใหม่</h2>
+    <form method="POST" class="space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+                <label class="block text-sm font-medium mb-1">ลูกค้า</label>
+                <select name="customer_id" required class="w-full border rounded-lg p-2">
+                    {% for c in customers %}
+                    <option value="{{ c.customer_id }}">{{ c.full_name }} ({{ c.phone }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium mb-1">วันที่สั่งซื้อ</label>
+                <input type="date" name="order_date" value="{{ today }}" required class="w-full border rounded-lg p-2">
+            </div>
+            <div>
+                <label class="block text-sm font-medium mb-1">วิธีชำระเงิน</label>
+                <select name="payment_method" class="w-full border rounded-lg p-2">
+                    <option value="Cash">Cash (เงินสด)</option>
+                    <option value="QR">QR PromptPay</option>
+                    <option value="Card">Card (บัตรเครดิต/เดบิต)</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="item-rows" class="space-y-2">
+            <label class="block text-sm font-medium">รายการเมนูที่สั่ง</label>
+            <div class="flex gap-2">
+                <select name="item_id[]" required class="flex-1 border rounded-lg p-2">
+                    {% for m in menus %}
+                    <option value="{{ m.item_id }}">{{ m.item_name }} — {{ "%.2f"|format(m.price) }} ฿</option>
+                    {% endfor %}
+                </select>
+                <input type="number" name="quantity[]" value="1" min="1" required class="w-28 border rounded-lg p-2" placeholder="จำนวน">
+            </div>
+        </div>
+
+        <div class="flex gap-3">
+            <button type="button" onclick="addMenuRow()" class="bg-stone-200 hover:bg-stone-300 px-3 py-2 rounded-lg text-sm font-medium">+ เพิ่มรายการเมนูในบิล</button>
+            <button type="submit" class="bg-amber-800 hover:bg-amber-900 text-white px-5 py-2 rounded-lg text-sm font-medium">บันทึกออเดอร์</button>
+        </div>
+    </form>
+</div>
+
+<div class="space-y-4">
+    {% for o in orders %}
+    <div class="bg-white p-5 rounded-xl shadow-sm border">
+        <div class="flex flex-wrap justify-between items-center border-b pb-3 mb-3 gap-2">
+            <div>
+                <span class="font-bold text-lg">บิล #{{ o.order_id }}</span> — <span class="font-medium">{{ o.full_name }}</span> ({{ o.phone }})
+                <span class="text-xs text-stone-500 ml-2">วันที่: {{ o.order_date }}</span>
+            </div>
+            <div class="text-right font-bold text-lg text-amber-800">
+                ยอดรวม: {{ "%.2f"|format(o.total_amount) }} ฿
+            </div>
+        </div>
+
+        <ul class="text-sm text-stone-600 mb-4 space-y-1">
+            {% for d in order_details.get(o.order_id, []) %}
+            <li>• {{ d.item_name }} x {{ d.quantity }} ชิ้น (ราคาต่อหน่วย {{ "%.2f"|format(d.unit_price) }} ฿) = <b>{{ "%.2f"|format(d.quantity * d.unit_price) }} ฿</b></li>
+            {% endfor %}
+        </ul>
+
+        <div class="flex flex-wrap justify-between items-center gap-2 pt-2 border-t">
+            <form method="POST" action="/orders/update/{{ o.order_id }}" class="flex gap-2 items-center">
+                <select name="status" class="border rounded p-1.5 text-sm">
+                    {% for st in ['Pending', 'Preparing', 'Completed', 'Cancelled'] %}
+                    <option value="{{ st }}" {{ 'selected' if o.status == st }}>{{ st }}</option>
+                    {% endfor %}
+                </select>
+                <select name="payment_method" class="border rounded p-1.5 text-sm">
+                    {% for pm in ['Cash', 'Card', 'QR'] %}
+                    <option value="{{ pm }}" {{ 'selected' if o.payment_method == pm }}>{{ pm }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="bg-blue-600 text-white px-3 py-1.5 rounded text-xs font-medium">อัปเดตบิล</button>
+            </form>
+
+            <form method="POST" action="/orders/delete/{{ o.order_id }}" onsubmit="return confirm('ยืนยันการลบบิล #{{ o.order_id }}?');">
+                <button type="submit" class="bg-red-600 text-white px-3 py-1.5 rounded text-xs font-medium">ลบบิล</button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<script>
+function addMenuRow() {
+    const container = document.getElementById('item-rows');
+    const firstRow = container.querySelector('div');
+    const clone = firstRow.cloneNode(true);
+    clone.querySelector('input').value = 1;
+    container.appendChild(clone);
+}
+</script>
+{% endblock %}

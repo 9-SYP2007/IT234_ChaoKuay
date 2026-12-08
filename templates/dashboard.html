@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-6">📊 Dashboard สรุปภาพรวมร้าน</h1>
+
+<div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+    <div class="bg-white p-5 rounded-xl shadow-sm border">
+        <p class="text-sm text-stone-500">ยอดขายรวม (ไม่รวมยกเลิก)</p>
+        <p class="text-2xl font-bold text-amber-800 mt-1">{{ "%.2f"|format(summary.total_revenue) }} ฿</p>
+    </div>
+    <div class="bg-white p-5 rounded-xl shadow-sm border">
+        <p class="text-sm text-stone-500">จำนวนออเดอร์ทั้งหมด</p>
+        <p class="text-2xl font-bold text-stone-800 mt-1">{{ summary.total_orders }} บิล</p>
+    </div>
+    <div class="bg-white p-5 rounded-xl shadow-sm border">
+        <p class="text-sm text-stone-500">เมนูพร้อมขาย</p>
+        <p class="text-2xl font-bold text-emerald-700 mt-1">{{ total_menus }} รายการ</p>
+    </div>
+    <div class="bg-white p-5 rounded-xl shadow-sm border">
+        <p class="text-sm text-stone-500">สมาชิกทั้งหมด</p>
+        <p class="text-2xl font-bold text-blue-700 mt-1">{{ total_customers }} คน</p>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+    <div class="bg-white p-5 rounded-xl shadow-sm border">
+        <h2 class="text-lg font-bold mb-3">🏆 เมนูขายดี Top 5</h2>
+        <table class="w-full text-sm text-left">
+            <thead class="bg-stone-100 text-stone-600">
+                <tr><th class="p-2">เมนู</th><th class="p-2">หมวดหมู่</th><th class="p-2 text-right">ขายได้</th><th class="p-2 text-right">ยอดรวม</th></tr>
+            </thead>
+            <tbody>
+                {% for m in top_menus %}
+                <tr class="border-b">
+                    <td class="p-2 font-medium">{{ m.item_name }}</td>
+                    <td class="p-2 text-stone-500">{{ m.category_name }}</td>
+                    <td class="p-2 text-right">{{ m.total_qty }} ชิ้น</td>
+                    <td class="p-2 text-right font-semibold">{{ "%.2f"|format(m.total_sales) }} ฿</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="bg-white p-5 rounded-xl shadow-sm border">
+        <h2 class="text-lg font-bold mb-3">📂 ยอดขายแยกตามหมวดหมู่</h2>
+        <table class="w-full text-sm text-left">
+            <thead class="bg-stone-100 text-stone-600">
+                <tr><th class="p-2">หมวดหมู่</th><th class="p-2 text-right">ยอดขายรวม</th></tr>
+            </thead>
+            <tbody>
+                {% for c in sales_by_category %}
+                <tr class="border-b">
+                    <td class="p-2 font-medium">{{ c.category_name }}</td>
+                    <td class="p-2 text-right font-semibold text-amber-800">{{ "%.2f"|format(c.cat_sales) }} ฿</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="bg-white p-5 rounded-xl shadow-sm border">
+    <h2 class="text-lg font-bold mb-3">🧾 ออเดอร์ล่าสุด 5 รายการ</h2>
+    <table class="w-full text-sm text-left">
+        <thead class="bg-stone-100 text-stone-600">
+            <tr><th class="p-2">รหัสบิล</th><th class="p-2">ลูกค้า</th><th class="p-2">วันที่</th><th class="p-2">ชำระเงิน</th><th class="p-2">สถานะ</th><th class="p-2 text-right">ยอดสุทธิ</th></tr>
+        </thead>
+        <tbody>
+            {% for o in recent_orders %}
+            <tr class="border-b">
+                <td class="p-2 font-bold">#{{ o.order_id }}</td>
+                <td class="p-2">{{ o.full_name }}</td>
+                <td class="p-2">{{ o.order_date }}</td>
+                <td class="p-2">{{ o.payment_method }}</td>
+                <td class="p-2"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-xs">{{ o.status }}</span></td>
+                <td class="p-2 text-right font-bold">{{ "%.2f"|format(o.order_total) }} ฿</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

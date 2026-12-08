@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-6">🍹 จัดการรายการเมนู (Menu Items)</h1>
+
+<form method="POST" class="bg-white p-5 rounded-xl shadow-sm border mb-6 grid grid-cols-1 md:grid-cols-5 gap-3">
+    <input type="text" name="item_name" placeholder="ชื่อเมนูใหม่" required class="border rounded-lg p-2">
+    <select name="category_id" class="border rounded-lg p-2">
+        {% for c in categories %}<option value="{{ c.category_id }}">{{ c.category_name }}</option>{% endfor %}
+    </select>
+    <input type="number" step="0.01" min="1" name="price" placeholder="ราคา (บาท)" required class="border rounded-lg p-2">
+    <select name="is_available" class="border rounded-lg p-2">
+        <option value="1">พร้อมขาย (Available)</option>
+        <option value="0">ปิดขายชั่วคราว (Sold Out)</option>
+    </select>
+    <button type="submit" class="bg-amber-800 text-white rounded-lg p-2 font-medium">+ เพิ่มเมนู</button>
+</form>
+
+<div class="bg-white rounded-xl shadow-sm border overflow-x-auto">
+    <table class="w-full text-sm text-left">
+        <thead class="bg-stone-100 text-stone-600">
+            <tr><th class="p-3">ID</th><th class="p-3">ชื่อเมนู</th><th class="p-3">หมวดหมู่</th><th class="p-3">ราคา</th><th class="p-3">สถานะ</th><th class="p-3">จัดการ</th></tr>
+        </thead>
+        <tbody>
+            {% for m in menus %}
+            <tr class="border-b">
+                <form method="POST" action="/menu/update/{{ m.item_id }}">
+                    <td class="p-3">{{ m.item_id }}</td>
+                    <td class="p-3"><input type="text" name="item_name" value="{{ m.item_name }}" class="border rounded p-1 w-40"></td>
+                    <td class="p-3">
+                        <select name="category_id" class="border rounded p-1">
+                            {% for c in categories %}
+                            <option value="{{ c.category_id }}" {{ 'selected' if c.category_id == m.category_id }}>{{ c.category_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </td>
+                    <td class="p-3"><input type="number" step="0.01" name="price" value="{{ m.price }}" class="border rounded p-1 w-20"></td>
+                    <td class="p-3">
+                        <select name="is_available" class="border rounded p-1">
+                            <option value="1" {{ 'selected' if m.is_available == 1 }}>พร้อมขาย</option>
+                            <option value="0" {{ 'selected' if m.is_available == 0 }}>ปิดขาย</option>
+                        </select>
+                    </td>
+                    <td class="p-3 flex gap-2">
+                        <button type="submit" class="bg-blue-600 text-white px-2.5 py-1 rounded text-xs">บันทึก</button>
+                </form>
+                        <form method="POST" action="/menu/delete/{{ m.item_id }}" onsubmit="return confirm('ยืนยันลบเมนูนี้?');">
+                            <button type="submit" class="bg-red-600 text-white px-2.5 py-1 rounded text-xs">ลบ</button>
+                        </form>
+                    </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
